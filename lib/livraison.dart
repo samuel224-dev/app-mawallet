@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 void main()=>runApp(const MonPanierApp());
@@ -15,17 +17,26 @@ class _MonPanierAppState extends State<MonPanierApp> {
    final cahier = const Produit('cahier', 4000);
    void _quantiteChangee(Produit p, int q){
     setState(() {
-      _quantites[p.nom]=q;
+      _quantites[p.nom]=q<0?0:q;
     });
-    //_majArticles();
+    _majArticles();
    }
   @override
   void dispose(){
     panier.dispose();
     super.dispose();
   }
-  
+  void _majArticles(){
+    int total=0;
+    for (final q in _quantites.values)
+    {
+      total+=q;
+    }
+    panier.value=total;
+  }
   Widget build(BuildContext context) {
+    final quantiteCahier=_quantites[cahier.nom]?? 0;
+    final total= cahier.prix*quantiteCahier;
     return MaterialApp(debugShowCheckedModeBanner:  false,
       home: Scaffold(
         appBar:  AppBar(title: Text("mon panier"),
@@ -52,6 +63,7 @@ class _MonPanierAppState extends State<MonPanierApp> {
             ],),
             ElevatedButton(onPressed: ()=>panier.value++, child: const Text("ajouter")),
             TextButton(onPressed: ()=>panier.value=0, child: const Text("vider")),
+            Text("Total: $total pièces"),
           ],)
         )
         
