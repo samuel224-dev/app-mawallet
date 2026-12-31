@@ -1,48 +1,36 @@
-void main() {
- final List<int> montants =[30000,-30000,28888,-150000,90000,-7000,56777,67999,-90000,
-    80000,20000,120000,70000,-560000];
-print(formaterPieces(calculerSolde(montants)));
-print(formaterPieces(calculerSolde(<int>[])));
-final maListe = [123999,5667,3355];
-var total= 0;
-for (final liste in maListe){
-  total= total + liste;
-  print("on ajoute ${liste}, et on obtient ${total}");
+import 'package:flutter/material.dart';
+
+void main()=>runApp(const SeletecteurQuantite());
+class SeletecteurQuantite extends StatefulWidget {
+  const SeletecteurQuantite({super.key});
+
+  @override
+  State<SeletecteurQuantite> createState() => _SeletecteurQuantiteState();
 }
-print(etatSolde(2000));
-}
-int calculerSolde(List <int> montants){
-  var total=0;
-  for (final montant in montants){
-    total+=montant;
+
+class _SeletecteurQuantiteState extends State<SeletecteurQuantite> {
+  int _quantite=1;
+  static const int _prixUnitaire=15000;
+  void _incremente(){
+    setState(() {
+      _quantite++;
+    });
   }
-  return total;
-}
-String formaterPieces(int montant)
-{
-  final signe = montant< 0 ? "-": "";
-  final s= montant.abs().toString();
-  final tampon = StringBuffer();
-  for (int i=0 ;i<s.length;i++)
-  {
-    if (i>0 && (s.length -1)%3==0)
-    {
-      tampon.write(" ");
-    }
-    tampon.write(s[i]);
-  }
-  return tampon.toString();
-}
-String etatSolde(int solde)
-{
-  if(solde<10000)
-  {
-    return "faible";
-  }else if (solde<=0)
-  {
-    return "epuise";
-  }else 
-  {
-    return "c'est bon deja";
+  @override
+  Widget build(BuildContext context) {
+    final total= _quantite* _prixUnitaire;
+    return MaterialApp(
+      home: Scaffold(
+        appBar: AppBar(title: Text("travail du selecteur"),),
+        body: Row(
+          children: [
+            Text("$_quantite"),
+            const SizedBox(width: 16),
+            Text("$total piece"),
+            IconButton(onPressed: _incremente, icon: const Icon(Icons.add))
+          ],
+        ),
+      )
+    );
   }
 }
