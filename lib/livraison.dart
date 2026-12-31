@@ -15,6 +15,8 @@ class _MonPanierAppState extends State<MonPanierApp> {
    final panier = ValueNotifier<int>(0);
    final Map<String , int> _quantites={'cahier':1};
    final cahier = const Produit('cahier', 4000);
+   final _formKey = GlobalKey<FormState>();
+   final _adresseCtrl= TextEditingController();
    void _quantiteChangee(Produit p, int q){
     setState(() {
       _quantites[p.nom]=q<0?0:q;
@@ -23,6 +25,7 @@ class _MonPanierAppState extends State<MonPanierApp> {
    }
   @override
   void dispose(){
+    _adresseCtrl.dispose();
     panier.dispose();
     super.dispose();
   }
@@ -51,9 +54,7 @@ class _MonPanierAppState extends State<MonPanierApp> {
         ],),
         body: Center(child: 
           Column(
-            
             children: [
-
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -64,6 +65,32 @@ class _MonPanierAppState extends State<MonPanierApp> {
             ElevatedButton(onPressed: ()=>panier.value++, child: const Text("ajouter")),
             TextButton(onPressed: ()=>panier.value=0, child: const Text("vider")),
             Text("Total: $total pièces"),
+            Form(
+              key: _formKey,
+              child: Column(
+                children: [
+                  TextFormField(
+                    controller: _adresseCtrl,
+                    decoration: const InputDecoration(labelText: 'adresse de livraison'),
+                    validator: (valeur){
+                      if(valeur==null || valeur.trim().isEmpty)
+                      {
+                        return 'Idique un eaddresse de livraison';
+                      }
+                      return null;
+                      
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  ElevatedButton(onPressed: (){
+                    if(_formKey.currentState!.validate())
+                    {
+                      //etape suivante
+                    }
+                  }, child: const Text("Commander"),),
+                ],
+              )
+            )
           ],)
         )
         
