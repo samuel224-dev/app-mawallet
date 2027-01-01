@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 void main()=>runApp(const MonPanierApp());
+enum EtatPanier {chargement,ok, erreur, vide}
 class MonPanierApp extends StatefulWidget {
   
   const MonPanierApp({super.key});
@@ -22,7 +23,7 @@ class _MonPanierAppState extends State<MonPanierApp> {
     'stylo':1,
     'sac':1,
    };
-   
+   EtatPanier _etat=EtatPanier.ok;
    final bic = const Produit('bic', 2000);
    final _formKey = GlobalKey<FormState>();
    final _adresseCtrl= TextEditingController();
@@ -62,8 +63,44 @@ class _MonPanierAppState extends State<MonPanierApp> {
              ),),
              const SizedBox(width: 16),
         ],),
-        body: Center(child: 
-          Column(
+        body: _etat==EtatPanier.chargement
+        ?const Center(child: CircularProgressIndicator())
+        : _etat == EtatPanier.erreur
+         ?Center(
+          child: Column(
+            children: [
+              const Text('Impossible de charger le panier'),
+              const SizedBox(height: 12,),
+              ElevatedButton(onPressed: (){
+                setState(() {
+                  _etat=EtatPanier.ok;
+                });
+              }, child: const Text("reessayer"),),
+            ]
+          ),
+         )
+         :_etat==EtatPanier.vide
+         ?Center(
+          child: Column(
+            children: [
+              const Text("panier vide"),
+              const SizedBox(height: 12,),
+              ElevatedButton(onPressed: (){
+                setState(() {
+                  _quantites['cahier']=1;
+                  _quantites['stylo']=1;
+                  _quantites['sac']=1;
+                  _etat= EtatPanier.ok;
+                });
+                _majArticles();
+              }, child: const Text("remplir"),),
+            ]
+          ),
+         )
+         :Center(
+          child: Column(
+            children: [
+              Column(
             children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -119,7 +156,9 @@ class _MonPanierAppState extends State<MonPanierApp> {
               )
             )
           ],)
-        )
+            ]
+          ),
+         )
         
       ),
     );
